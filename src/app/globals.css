@@ -1,0 +1,445 @@
+@import "tailwindcss";
+/* the owner's shared theme (theme/, a copy of the master in the Drift repo; read theme/README.md).
+   Colors, corners, shadows, fonts, buttons, text boxes, switches, dialogs, the settings window and
+   menus all come from there. This file is only Tagged's own parts, built from the theme's variables.
+   Never write a color, corner size or shadow by hand here: use the variables. The theme's parts load
+   in Tailwind's "components" layer, so a Tailwind class on the same thing still wins. */
+@import "../../theme/fonts.css";
+@import "../../theme/tokens.css";
+@import "../../theme/tailwind.css";
+@import "../../theme/base.css" layer(components);
+@import "../../theme/glass.css" layer(components);
+@import "../../theme/components.css" layer(components);
+
+/* Side panels folded away on the computer layout (see src/lib/panels.ts). */
+@custom-variant menu-collapsed (&:where([data-menu="collapsed"] *));
+@custom-variant duesoon-collapsed (&:where([data-duesoon="collapsed"] *));
+/* Inside a board with a background color or photo (see board-background.tsx). */
+@custom-variant on-backdrop (&:where([data-backdrop] *));
+
+/* ---------- Tagged's own settings, all worked out from the theme's colors ---------- */
+:root {
+  /* The phone tab bar: 56px tall, plus just enough room below for the iPhone home swipe
+     bar (about 22px on a Face ID iPhone, less than the full 34px safe area). Things that
+     sit above the bar use this so they move with it. */
+  --tabbar-pad: max(0.5rem, calc(env(safe-area-inset-bottom) - 12px));
+  --tabbar: calc(3.5rem + var(--tabbar-pad));
+  /* The computer menu's width: 300px (316px from 1280px), or what it was dragged to. */
+  --side-w: var(--side-w-user, 300px);
+  /* The app bar left of the Tasks menu (computer only, 2026-11-12) and where the page starts:
+     the bar, plus the Tasks menu while it's open (Tasks on the bar hides it). */
+  --rail-w: 0px;
+  --menu-w: var(--side-w);
+  --shell-left: calc(var(--rail-w) + var(--menu-w));
+
+  /* People: the owner blue, the other person pink, Both plain. */
+  --person1-fg: var(--blue);
+  --person1-bg: color-mix(in srgb, var(--blue) 18%, transparent);
+  --person1-avatar: var(--blue);
+  --person2-fg: var(--pink);
+  --person2-bg: color-mix(in srgb, var(--pink) 18%, transparent);
+  --person2-avatar: var(--pink);
+  --both-fg: var(--muted);
+  --both-bg: var(--surface);
+
+  /* Linked calendar colors (Settings → Calendar → Linked calendars). Shared by both of you. */
+  --cal-blue-fg: var(--blue);
+  --cal-pink-fg: var(--pink);
+  --cal-purple-fg: var(--mauve);
+  --cal-teal-fg: var(--teal);
+  --cal-green-fg: var(--green);
+  --cal-orange-fg: var(--peach);
+  --cal-brown-fg: var(--flamingo);
+  --cal-gray-fg: var(--subtle);
+  --cal-blue-bg: color-mix(in srgb, var(--cal-blue-fg) 18%, transparent);
+  --cal-pink-bg: color-mix(in srgb, var(--cal-pink-fg) 18%, transparent);
+  --cal-purple-bg: color-mix(in srgb, var(--cal-purple-fg) 18%, transparent);
+  --cal-teal-bg: color-mix(in srgb, var(--cal-teal-fg) 18%, transparent);
+  --cal-green-bg: color-mix(in srgb, var(--cal-green-fg) 18%, transparent);
+  --cal-orange-bg: color-mix(in srgb, var(--cal-orange-fg) 18%, transparent);
+  --cal-brown-bg: color-mix(in srgb, var(--cal-brown-fg) 18%, transparent);
+  --cal-gray-bg: color-mix(in srgb, var(--cal-gray-fg) 18%, transparent);
+
+  /* Expense categories: Materials, Tools, Labor, Other. */
+  --cat-materials: var(--blue);
+  --cat-tools: var(--peach);
+  --cat-labor: var(--teal);
+  --cat-other: var(--subtle);
+  /* Area chips, by the Area's place in the list. */
+  --area-0: var(--blue);
+  --area-1: var(--peach);
+  --area-2: var(--teal);
+  --area-3: var(--pink);
+  /* Inbox sources. */
+  --src-iphone: var(--blue);
+  --src-brave: var(--peach);
+  --src-email: var(--mauve);
+  --src-receipt: var(--green);
+  --src-app: var(--subtle);
+  --src-drift: var(--teal);
+  --src-updraft: var(--sky);
+  --src-ai: var(--lavender);
+  --src-voice: var(--pink);
+  /* Work board Area and owner colors (work-board.tsx: workColor). */
+  --work-blue: var(--blue);
+  --work-amber: var(--peach);
+  --work-pink: var(--pink);
+  --work-teal: var(--teal);
+  --work-green: var(--green);
+  --work-purple: var(--mauve);
+  --work-gray: var(--subtle);
+
+  /* Board backgrounds: a slight dark layer over photos (and over colors). */
+  --backdrop-tint: color-mix(in srgb, var(--shade) 30%, transparent);
+  --photo-tint: color-mix(in srgb, var(--shade) 40%, transparent);
+  /* The soft shadow under words that sit right on a board photo. */
+  --on-photo-shadow: 0 1px 3px color-mix(in srgb, var(--shade) 45%, transparent);
+
+  --calendar-zoom: 1;
+}
+@media (min-width: 1280px) {
+  :root {
+    --side-w: var(--side-w-user, 316px);
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --rail-w: 60px;
+  }
+}
+:root[data-menu="collapsed"] {
+  --menu-w: 0px;
+}
+/* The Tasks menu slides in and out (2026-11-12): --menu-w is a real length, so the menu, the
+   page and the floating panel all glide together. Not while dragging the menu's edge. */
+@property --menu-w {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  :root {
+    transition: --menu-w 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :root.menu-resizing {
+    transition: none;
+  }
+}
+/* Two more screen sizes on top of Tailwind's: 3xl is a 1080p monitor with room to spare
+   (1800px and up), 4xl a 27-inch 1440p one (2400px and up). Finance and Meals widen at each. */
+@theme {
+  --breakpoint-3xl: 112.5rem;
+  --breakpoint-4xl: 150rem;
+}
+@theme inline {
+  --color-backdrop-tint: var(--backdrop-tint);
+  --color-photo-tint: var(--photo-tint);
+}
+
+/* ---------- The page ---------- */
+/* A phone or tablet is all panel; from 1024px the page is the darker ground with the working
+   panel floating on it (.shell-panel below). In the components layer, so the theme's glass rules
+   (window transparency in the desktop app) still win. */
+@layer components {
+  html,
+  body.app {
+    background: var(--panel);
+  }
+  @media (min-width: 1024px) {
+    html,
+    body.app {
+      background: var(--ground);
+    }
+  }
+  body {
+    -webkit-tap-highlight-color: transparent;
+    /* Tagged's text sizes were measured from Things; the base stays 15px. */
+    font-size: 15px;
+  }
+  /* Tagged's links are rows, tabs and buttons, so they keep the color of what they sit in. */
+  a {
+    color: inherit;
+  }
+  b,
+  strong,
+  th {
+    font-weight: var(--fw-bold);
+  }
+}
+/* Page titles: 26px semibold, whatever size the page asked for. */
+h1 {
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0;
+}
+
+/* Text that sits right on a board background turns white so it stays readable;
+   notes and headings that aren't on a card get a plain panel behind them. */
+[data-backdrop] .on-bg,
+[data-backdrop] .on-bg-muted,
+[data-backdrop] .ios-on-bg {
+  color: var(--paper);
+  text-shadow: var(--on-photo-shadow);
+}
+[data-backdrop] .on-bg-muted {
+  color: color-mix(in srgb, var(--paper) 85%, transparent);
+}
+[data-backdrop] .on-bg-panel {
+  background: var(--surface);
+  border-color: transparent;
+}
+[data-backdrop] .on-bg-chip {
+  display: inline-block;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  padding: 0.125rem 0.5rem;
+}
+
+/* The Calendar scales up on big, tall screens so it fills them (a 1920×1080 screen
+   stays at normal size). Heights allow for the browser's own toolbars. */
+@media (min-width: 2000px) and (min-height: 1150px) {
+  :root {
+    --calendar-zoom: 1.25;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1300px) {
+  :root {
+    --calendar-zoom: 1.35;
+  }
+}
+@media (min-width: 3000px) and (min-height: 1700px) {
+  :root {
+    --calendar-zoom: 1.6;
+  }
+}
+.calendar-zoom {
+  zoom: var(--calendar-zoom);
+}
+
+/* The quick pulse when an Upkeep item is checked off. */
+@keyframes check-pop {
+  0% {
+    transform: scale(0.8);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
+  }
+  45% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+.check-pop {
+  animation: check-pop 0.45s var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-pop {
+    animation: none;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* While a card is dragged on a phone (useCardDrag), the board and its columns hold still
+   under the finger; the drag code still scrolls them near an edge. */
+.card-dragging [data-board-scroll],
+.card-dragging [data-column-scroll] {
+  overflow: hidden !important;
+}
+.card-dragging,
+.card-dragging body {
+  overscroll-behavior: none;
+}
+[data-card-id] {
+  -webkit-touch-callout: none;
+}
+
+/* Card windows' phone tabs (TabBar): the section follows the finger sideways, so whatever
+   holds it never scrolls sideways itself. */
+:where(:has(> .tab-panel)) {
+  overflow-x: clip;
+}
+
+/* Where a dragged item will land (cards, Areas, checklist steps): a soft tinted box with a thin
+   solid edge in the accent color. */
+@utility drop-slot {
+  border: 1.5px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+/* Pulling a page down from its top opens Quick Find. In Safari (not the home-screen app, which
+   has no pull to refresh) that same pull would also reload the page, so turn Safari's pull to
+   refresh off there. The home-screen app keeps its bounce. */
+@media not all and (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* SwipeRow (when.tsx): the word on a swipe's color strip shows once letting go would trigger. */
+.swipe-action .swipe-word {
+  opacity: 0;
+  transition: opacity var(--dur-1) var(--ease);
+}
+.swipe-action[data-armed="1"] .swipe-word {
+  opacity: 1;
+}
+
+/* While dragging the menu's edge: the resize cursor everywhere and no text picking. */
+.menu-resizing,
+.menu-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* ---------- Tagged's own frame ---------- */
+
+/* Sheets and card windows scroll inside; the page behind holds still. */
+:root:has(.scrim) body {
+  overflow: hidden;
+}
+/* A Tagged window that fills the phone (card windows, Quick Find) keeps its own place and size. */
+.scrim.own {
+  display: block;
+  padding: 0;
+}
+
+/* The settings window keeps the theme's own text size (the app's body is a little bigger). */
+.dialog.settings { font-size: var(--fs-md); }
+
+/* The Undo message sits above the phone's tab bar; the theme's toast is centered at the bottom. */
+.toast.undo {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: min(28rem, calc(100vw - 2rem));
+  padding: var(--sp-1) var(--sp-1) var(--sp-1) var(--sp-4);
+}
+
+/* The desktop app's own title bar. App 1.0.4 and up hide Windows'
+   frame and draw only the close, minimize and maximize buttons (in the look's colors) over the
+   top right; the browser reports that strip's height as env(titlebar-area-height), 0 everywhere
+   else, so nothing moves on the website, phones or older app versions. The strip is the window's
+   ground, so the bar is invisible, and you drag the window by it. Everything below starts under it. */
+:root {
+  --tb: env(titlebar-area-height, 0px);
+}
+.titlebar-drag {
+  display: none;
+}
+:root[data-native] .titlebar-drag {
+  display: block;
+  position: fixed;
+  z-index: 70;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: var(--tb);
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+@media (max-width: 1023px) {
+  :root[data-native] body {
+    padding-top: var(--tb);
+  }
+}
+@media (min-width: 1024px) {
+  :root[data-native] .app-rail {
+    padding-top: max(14px, calc(var(--tb) + 6px));
+  }
+  :root[data-native] .tasks-menu {
+    top: var(--tb);
+  }
+}
+
+/* The floating panel (app-shell.tsx draws .shell-panel behind the page; from 1024px only): the
+   theme's panel color, window corners and a thin line, inset 10px from the window's edges. The
+   computer menu and the bottom toolbar sit outside it, on the ground. It is a .glass-panel, so the
+   theme's window transparency reaches it. */
+.shell-panel,
+.shell-panel-top {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .shell-panel {
+    display: block;
+    position: fixed;
+    z-index: -1;
+    top: max(10px, var(--tb));
+    right: 10px;
+    bottom: 10px;
+    left: var(--shell-left);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    background: var(--panel);
+    pointer-events: none;
+  }
+  .shell-panel[data-bar] {
+    bottom: 52px;
+  }
+  /* Page above the panel's top edge, so a scrolled page tucks under it. */
+  .shell-panel-top {
+    display: block;
+    position: fixed;
+    z-index: 35;
+    top: 0;
+    right: 0;
+    left: var(--shell-left);
+    height: calc(max(10px, var(--tb)) + 1px);
+    background: var(--ground);
+    pointer-events: none;
+  }
+  .shell-content {
+    padding-top: calc(max(10px, var(--tb)) + 1px);
+    padding-right: 10px;
+  }
+  .desk-toolbar {
+    background: var(--ground);
+  }
+  /* Window transparency: the top strip and the bottom
+     toolbar are the same see-through ground as the menu, with no blur or extra color. So nothing
+     scrolls under them, the page scrolls inside the floating panel instead of the window: the
+     content box sits exactly on the panel (1px in, inside its border) with its corners. */
+  :root[data-glass="on"] :is(.shell-panel-top, .desk-toolbar) {
+    background: transparent;
+  }
+  :root[data-glass="on"] .shell-content {
+    position: fixed;
+    top: calc(max(10px, var(--tb)) + 1px);
+    right: 11px;
+    bottom: 11px;
+    left: calc(var(--shell-left) + 1px);
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: calc(var(--r-xl) - 1px);
+  }
+  :root[data-glass="on"] .shell-content[data-bar] {
+    bottom: 53px;
+  }
+  
+}
+
+/* Two panes (list-pane.tsx): the list sits in a narrower column on the left, so it drops its
+   wide page padding and its two-column flow. */
+.pane-list main {
+  padding-left: 28px;
+  padding-right: 16px;
+  max-width: none;
+}
+.pane-list .lg\:columns-2 {
+  columns: auto;
+}
+.pane-list [class*="lg:grid-cols-"] {
+  grid-template-columns: minmax(0, 1fr);
+}

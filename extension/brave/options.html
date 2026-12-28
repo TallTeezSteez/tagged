@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Send to Tagged</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f2f2f7; --card: #fff; --text: #1c1c1e; --muted: #6e6e73; --line: #d1d1d6; --accent: #0a84ff; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #1c1f25; --card: #2a2e36; --text: #f2f2f5; --muted: #a1a1aa; --line: #3a3f48; } }
+      body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 -apple-system, "Segoe UI", system-ui, sans-serif; }
+      main { max-width: 520px; margin: 40px auto; padding: 0 16px; }
+      h1 { font-size: 26px; margin: 0 0 4px; }
+      .card { background: var(--card); border-radius: 14px; padding: 18px; margin-top: 16px; }
+      label { font-weight: 600; display: block; margin-bottom: 6px; }
+      input { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; }
+      .row { display: flex; gap: 8px; margin-top: 12px; }
+      button { flex: 1; min-height: 44px; border-radius: 999px; border: 0; font: 600 15px inherit; cursor: pointer; }
+      .fill { background: var(--accent); color: #fff; }
+      .plain { background: transparent; color: var(--text); border: 1px solid var(--line); }
+      p, li { color: var(--muted); }
+      b { color: var(--text); }
+      #msg { min-height: 22px; margin: 10px 0 0; font-weight: 600; }
+      kbd { border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; font: 600 13px inherit; color: var(--text); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Send to Tagged</h1>
+      <p>Saves the page you're on to your Tagged Inbox.</p>
+
+      <div class="card">
+        <label for="address">Your Tagged address</label>
+        <input id="address" type="url" autocomplete="off" spellcheck="false" placeholder="https://your-tagged.vercel.app" style="margin-bottom:12px" />
+        <label for="key">Your capture key</label>
+        <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="Paste from Tagged → Settings → Capture & Sync" />
+        <div class="row">
+          <button id="save" class="fill">Save key</button>
+          <button id="test" class="plain">Send a test</button>
+        </div>
+        <p id="msg"></p>
+        <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin:4px 0 0">
+          <input id="showWork" type="checkbox" style="width:auto" checked /> Show Work Inbox (person one only)
+        </label>
+      </div>
+
+      <div class="card">
+        <ol style="margin: 0; padding-left: 20px">
+          <li><kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> saves the page to your <b>Personal Inbox</b>; <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>W</kbd> to your <b>Work Inbox</b>.</li>
+          <li>Click the Tagged button in the toolbar to pick Personal or Work and add a note.</li>
+          <li>Right-click a page, link or highlighted text for <b>Send … to Tagged</b>.</li>
+          <li>Highlighted text on the page goes in as the note.</li>
+          <li>A green ✓ (Personal) or purple W (Work) on the button means it's saved.</li>
+        </ol>
+        <p style="margin-bottom: 0">To change the shortcut, go to <b>brave://extensions/shortcuts</b>.</p>
+      </div>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

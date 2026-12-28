@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Send to Tagged</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f2f2f7; --card: #fff; --text: #1c1c1e; --muted: #6e6e73; --line: #d1d1d6; --personal: #1c8549; --work: #7446e0; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #1e2128; --card: #2a2e36; --text: #f2f2f5; --muted: #a1a1aa; --line: #3a3f48; } }
+      body { margin: 0; width: 300px; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; }
+      main { padding: 14px; }
+      .page { background: var(--card); border-radius: 12px; padding: 10px 12px; }
+      .title { font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      .site { color: var(--muted); font-size: 12px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      textarea { width: 100%; box-sizing: border-box; margin-top: 10px; min-height: 54px; resize: vertical; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; }
+      .choices { display: grid; gap: 8px; margin-top: 10px; }
+      button { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 0; color: #fff; font: 600 15px inherit; cursor: pointer; }
+      button kbd { font: 600 11px inherit; opacity: 0.8; }
+      button.last { outline: 2px solid var(--text); outline-offset: 2px; }
+      button:disabled { opacity: 0.6; cursor: default; }
+      #personal { background: var(--personal); }
+      #work { background: var(--work); }
+      #msg { min-height: 18px; margin: 10px 2px 0; font-weight: 600; text-align: center; }
+      .foot { display: flex; justify-content: space-between; margin-top: 6px; color: var(--muted); font-size: 12px; }
+      .foot a { color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="page">
+        <div class="title" id="title">This page</div>
+        <div class="site" id="site"></div>
+      </div>
+      <textarea id="note" placeholder="Add a note (optional)"></textarea>
+      <div class="choices">
+        <button id="personal">Personal Inbox <kbd>Alt+Shift+S</kbd></button>
+        <button id="work">Work Inbox <kbd>Alt+Shift+W</kbd></button>
+      </div>
+      <p id="msg"></p>
+      <div class="foot"><span>Enter saves to the outlined one</span><a href="#" id="options">Settings</a></div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
