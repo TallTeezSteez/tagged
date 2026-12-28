@@ -42,7 +42,7 @@ async function tool(name: string, args: Json, owner: string) {
   const cards = (allCards ?? []).filter((c) => !c.archived_at && (!c.private_to || c.private_to === owner) && (person === P1 || c.assignee !== P1));
   const open = cards.filter((c) => c.status !== "done");
   const { data: folders } = await db.from("folders").select("id,name,position").order("position");
-  // the other person's key skips an Area whose projects are all owner-only (the Claude Area), with its to-dos, like her screens.
+  // The other person's key skips an Area whose projects are all owner-only (the Claude Area), with its to-dos, like her screens.
   const hidden = (id: string | null) => {
     const all = (allCards ?? []).filter((c) => c.folder_id === id && !c.archived_at);
     return !!id && person !== P1 && all.length > 0 && all.every((c) => c.assignee === P1);

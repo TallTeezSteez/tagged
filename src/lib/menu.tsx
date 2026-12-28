@@ -46,7 +46,7 @@ export function useMenu() {
   const saved = mine.menu_layout;
   return useMemo(() => {
     const layout: MenuLayout = saved ?? { order: [], hidden: [] };
-    // the owner's Work mode swaps the family pages for the Work board.
+    // The owner's Work mode swaps the family pages for the Work board.
     const pages: MenuEntry[] = [
       ...(isOwner && mode === "work"
         ? [{ id: "work", label: "Projects", href: "/work" }, ...PERSONAL.filter((p) => showCalendar && p.id === "calendar")]

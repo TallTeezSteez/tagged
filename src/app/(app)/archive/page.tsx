@@ -44,7 +44,7 @@ function ArchiveList() {
   const pane = useSearchParams().get("pane");
   const { cards, folders, settings, loading, actions } = useStore();
   const [query, setQuery] = useState("");
-  // the owner's private Work cards archive here too, but only he sees them.
+  // The owner's private Work cards archive here too, but only he sees them.
   const isOwner = useIsOwner();
   const work = useWorkBoard();
 

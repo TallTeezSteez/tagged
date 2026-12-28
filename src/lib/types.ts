@@ -493,7 +493,7 @@ export type UserSettings = {
   projects_background: string | null; // see BoardBackground
   maintenance_background: string | null;
   calendar_background: string | null;
-  work_background: string | null; // the owner's private Work board
+  work_background: string | null; // The owner's private Work board
   /** The theme picked in Settings → Theme (src/lib/scenes.ts), or null. */
   look_theme?: string | null;
   /** Blur your own photo backgrounds. */

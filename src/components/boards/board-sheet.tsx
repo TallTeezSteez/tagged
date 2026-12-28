@@ -77,7 +77,7 @@ export function BoardSheet({
             />
           ))}
         </div>
-        {/* the owner's login has Personal and Work modes; everyone else's boards are Personal. */}
+        {/* The owner's login has Personal and Work modes; everyone else's boards are Personal. */}
         {canSwitch && (
           <Segmented<BoardMode>
             value={mode}

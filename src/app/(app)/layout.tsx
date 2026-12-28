@@ -11,7 +11,7 @@ import { FocusProvider } from "@/lib/focus";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <DataProvider>
-      {/* the owner's private Work board data; it stays asleep (and for the other person, forever) until needed. */}
+      {/* The owner's private Work board data; it stays asleep (and for the other person, forever) until needed. */}
       <WorkBoardProvider>
         {/* Your own boards (made from the menu); missing tables just mean no boards. */}
         <BoardsProvider>

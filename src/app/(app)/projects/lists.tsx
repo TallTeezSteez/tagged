@@ -1068,7 +1068,7 @@ function PhoneHome({
             />
           </div>
           </SelectContext.Provider>
-          {/* the owner's way into Work mode: one more plain row under the Areas (2026-10-24). */}
+          {/* The owner's way into Work mode: one more plain row under the Areas (2026-10-24). */}
           <ModeRow />
           {/* The rarer pages, quietly at the bottom like Things' Settings. */}
           <div className="on-bg-muted mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[15px] font-semibold text-muted">
