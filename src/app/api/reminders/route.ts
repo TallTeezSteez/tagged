@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { createOpenClient } from "@/lib/supabase/admin";
 
 // Reminders sync (Tagged 3 brief): the iPhone Shortcut "Tagged to Reminders" reads this every
 // morning and copies what's due into Apple Reminders (Apple doesn't let web apps write there).
@@ -14,9 +14,7 @@ export async function GET(request: Request) {
   const days = Math.min(90, Math.max(0, Number(params.get("days") ?? 14) || 14));
   if (!key) return Response.json({ ok: false, message: "Missing key." }, { status: 401 });
 
-  const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    auth: { persistSession: false },
-  });
+  const supabase = createOpenClient();
   const { data, error } = await supabase.rpc("reminders_feed", { capture_key: key, p_days: days });
   if (error) {
     const bad = error.code === "28000";

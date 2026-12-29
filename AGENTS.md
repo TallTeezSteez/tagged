@@ -1,7 +1,7 @@
 # Tagged: rules for coding agents
 
 Tagged is a private app for two people to run a house: projects, upkeep, meals, money, calendar.
-Next.js (App Router) + TypeScript + Tailwind, Supabase (database, login, live sync, photos), Vercel. Free plans only.
+Next.js (App Router) + TypeScript + Tailwind, plain Postgres and photo storage (at Neon), Vercel. Free plans only.
 
 ## The owner
 The owner isn't a developer. Plain words, lead with the answer, give a clear pick. Open the pull request, wait for the checks
@@ -26,7 +26,7 @@ and the Vercel preview, and merge once they pass. Ask before deleting, moving or
 7. **Never use the word "tag" for a feature.** Labels are "categories".
 
 ## Database changes
-- `supabase/schema.sql` is the whole database for a new project. A change goes in `supabase/migrations/` as a new numbered file **and**
+- `database/schema.sql` is the whole database for a new project. A change goes in `database/migrations/` as a new numbered file **and**
   into `schema.sql`. Add-only where you can. Write it in the branch; it's applied to the live database after the merge, on the owner's go.
 - The live database is older than `schema.sql`: there `is_owner()` and the two people have other names. A migration that uses either has
   to be written for the live one too. Say so in the pull request.
@@ -37,14 +37,17 @@ Areas = `folders`. Backlog = `someday`, Up Next = `todo`. Upkeep = `maintenance`
 in `src/lib/lists.ts`): anything with a due date, or a When day still to come, lives only in Today or Upcoming.
 
 ## Map
+- `src/backend/`: Tagged's own backend, plain Postgres and web code only: logging in, rows, photos, live updates. It answers the calls
+  supabase-js makes, at `/api/db`, so screens use the client from `src/lib/supabase`. Requests run as the role `authenticated` with the login's
+  id, so the row rules in the database decide. A new table is live by itself: `select backend.watch();` after making it.
 - `src/lib/store.tsx`: projects, steps, upkeep, chores, calendar, inbox (live). `work-board.tsx`, `boards.tsx`, `finance.tsx`,
   `meals.tsx`, `meal-prep.tsx`, `freezer.tsx`, `food-storage.tsx`, `focus.tsx`: their own stores, each on its own live channel.
 - `src/lib/finance-math.ts` (every money number; plain file, also used by the server), `meals-math.ts`, `habits-math.ts`, `chores.ts`, `lists.ts`.
 - `src/components/app-shell.tsx` (menu, tab bar), `app-rail.tsx` (the bar on the far left; add a line to `CHANGES` there with each
   change people will notice), `row-menu.tsx` (right-click), `quick-find.tsx`.
 - `src/app/(app)/projects/lists.tsx`: Home, the lists, Area pages. `src/components/project/`: project and step pages, When, the Matrix, comments.
-- `src/app/api/`: `capture` (Inbox from the phone, browser and email), `mcp` (the Claude connection), `ai`, `google`, `notify` and `push`
-  (reminders; the database's timed jobs call them), `finance` and `backup` (home server, by key), `meals`.
+- `src/app/api/`: `db` (the way into `src/backend`), `capture` (Inbox from the phone, browser and email), `mcp` (the Claude connection), `ai`, `google`, `tick`
+  (reminders and other timed work, knocked on every 5 minutes: `docs/timed-jobs.md`) and `push`, `finance` and `backup` (home server, by key), `meals`.
 - `src/lib/boot-scripts.ts` runs before the page draws. It and `layout.tsx` must never import a value from a `"use client"` file.
 - `src/app/tagged3-gallery`: every main screen with made-up data, only in development (`?screen=lists | finance | meals | settings…`).
 - `desktop/`: the Windows window around the website. `extension/brave/`: the browser button (after a change raise its version and run

@@ -1,27 +1,20 @@
--- Tagged: the whole database, in one file. For a new, empty Supabase project.
---
--- 1. In Supabase, make the two logins first: Authentication > Users > Add user (twice).
--- 2. Change the four lines marked EDIT below.
--- 3. Paste this whole file into SQL Editor and press Run. Do it once.
---
--- Later changes come as numbered files in supabase/migrations. Run those on top, in order.
+-- Tagged: the whole database, in one file, for a new, empty Postgres. `npm run db:new` runs it (see README.md): it makes the
+-- two logins first and fills in the four lines marked EDIT.
+-- Later changes come as numbered files in database/migrations. Run those on top, in order.
 
 set check_function_bodies = false;
 
-create extension if not exists pgcrypto with schema extensions;
-create extension if not exists pg_cron;
-create extension if not exists pg_net with schema extensions;
 
 create schema if not exists private;
 
 -- Person one's login id (the owner: this login also gets the Work board).
 create function public.person_one_id() returns uuid language sql immutable set search_path to '' as $$
-  select '00000000-0000-4000-8000-000000000001'::uuid; -- EDIT: the id from Authentication > Users
+  select '00000000-0000-4000-8000-000000000001'::uuid; -- EDIT: their id in auth.users
 $$;
 
 -- Person two's login id.
 create function public.person_two_id() returns uuid language sql immutable set search_path to '' as $$
-  select '00000000-0000-4000-8000-000000000002'::uuid; -- EDIT: the id from Authentication > Users
+  select '00000000-0000-4000-8000-000000000002'::uuid; -- EDIT: their id in auth.users
 $$;
 
 -- Where your Tagged lives (reminders and the daily alert are sent from there).
@@ -3488,77 +3481,13 @@ create policy "Logged-in users can delete photos" on storage.objects for delete 
 -- ---------------------------------------------------------------------------
 -- Live updates: a change on one device shows on the other.
 -- ---------------------------------------------------------------------------
-alter publication supabase_realtime add table
-  public.folders,
-  public.cards,
-  public.checklist_items,
-  public.photos,
-  public.maintenance_items,
-  public.linked_calendars,
-  public.vehicles,
-  public.app_settings,
-  public.pets,
-  public.events,
-  public.card_activity,
-  public.user_settings,
-  public.attachments,
-  public.work_areas,
-  public.work_people,
-  public.work_cards,
-  public.work_checklist_items,
-  public.work_links,
-  public.work_card_activity,
-  public.chores,
-  public.chore_checks,
-  public.shopping_items,
-  public.card_links,
-  public.boards,
-  public.board_cards,
-  public.board_checklist_items,
-  public.board_links,
-  public.expenses,
-  public.inbox_items,
-  public.home_info,
-  public.card_home_info,
-  public.categories,
-  public.card_categories,
-  public.todos,
-  public.work_todos,
-  public.work_inbox,
-  public.fin_settings,
-  public.fin_people,
-  public.fin_paystubs,
-  public.fin_bills,
-  public.fin_plan,
-  public.fin_debts,
-  public.fin_savings,
-  public.fin_balance_log,
-  public.recipes,
-  public.meal_plan,
-  public.grocery_items,
-  public.pantry_items,
-  public.todo_items,
-  public.todo_buys,
-  public.meal_preps,
-  public.meal_prep_recipes,
-  public.meal_prep_tasks,
-  public.focus_records,
-  public.habits,
-  public.habit_checks,
-  public.countdowns,
-  public.card_comments,
-  public.fin_bill_payments,
-  public.freezer_items,
-  public.grocery_stores,
-  public.food_storage;
+-- (Every table: src/backend/base-sql.ts counts the changes.)
+select backend.watch();
 
 -- ---------------------------------------------------------------------------
 -- Timed jobs.
 -- ---------------------------------------------------------------------------
-select cron.schedule('auto-archive-done-cards', '7 * * * *', 'select public.auto_archive_cards()');
-select cron.schedule('auto-archive-done-work-cards', '37 * * * *', 'select public.work_auto_archive_cards()');
-select cron.schedule('tagged-daily-notifications', '0 * * * *', 'select public.notify_tick()');
-select cron.schedule('tagged-reminders', '*/5 * * * *', 'select public.reminder_tick()');
+-- (src/lib/tick.ts does the reminders, the daily alert and the archiving.)
 
 -- ---------------------------------------------------------------------------
 -- What it starts with. Every number is a zero you change in the app.
