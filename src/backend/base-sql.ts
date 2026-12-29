@@ -71,8 +71,6 @@ create index if not exists refresh_tokens_session on backend.refresh_tokens (ses
 create table if not exists backend.tries (key text primary key, n int not null, until timestamptz not null);
 create table if not exists backend.changes (tbl text primary key, n bigint not null);
 create table if not exists backend.jobs (name text primary key, ran_for text, busy_until timestamptz not null default '-infinity');
-create table if not exists backend.move (id boolean primary key default true check (id), open boolean not null default false, state jsonb not null default '{}');
-insert into backend.move default values on conflict do nothing;
 
 -- Each statement that changes a table notes its name; publish() counts them up at the very end of the request.
 create or replace function backend.touched() returns trigger language plpgsql as $$

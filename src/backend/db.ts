@@ -7,7 +7,8 @@ export function pool(): Pool {
   if (made) return made;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
-  made = new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 });
+  // "require" already means the certificate is checked; saying so in full keeps it that way in newer versions, and stops a warning in the log
+  made = new Pool({ connectionString: url.replace(/sslmode=(require|prefer|verify-ca)\b/, "sslmode=verify-full"), max: 5, idleTimeoutMillis: 10_000, connectionTimeoutMillis: 15_000 });
   made.on("error", (e) => console.error("Database connection", e.message));
   return made;
 }
