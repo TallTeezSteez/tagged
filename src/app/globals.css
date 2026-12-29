@@ -1,5 +1,5 @@
 @import "tailwindcss";
-/* The owner's shared theme (theme/, a copy of the master in the Drift repo; read theme/README.md).
+/* The owner's shared theme (theme/, a copy of the master in the app-team repo; read theme/README.md).
    Colors, corners, shadows, fonts, buttons, text boxes, switches, dialogs, the settings window and
    menus all come from there. This file is only Tagged's own parts, built from the theme's variables.
    Never write a color, corner size or shadow by hand here: use the variables. The theme's parts load
