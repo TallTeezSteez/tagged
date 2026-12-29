@@ -20,7 +20,7 @@ and the Vercel preview, and merge once they pass. Ask before deleting, moving or
    Work board are enforced by the database. `npm run test:db` checks it.
 4. **Two people edit at once.** Save only the fields that changed (`changedFields`, `src/lib/live-sync.ts`), never a whole-row upsert.
    No browser pop-ups: use `notify()` and `askConfirm()`.
-5. **One look across the owner's apps.** `theme/` is a copy of the shared theme (master: the `theme` repo; read
+5. **One look across the owner's apps.** `theme/` is a copy of the shared theme (master: the `theme/` folder in the `app-team` repo; read
    `theme/README.md`). Never write a color, corner size or shadow by hand. `src/app/globals.css` is only Tagged's own parts.
 6. **Free plans.** Vercel allows about 100 builds a day: batch small changes, check locally, push once.
 7. **Never use the word "tag" for a feature.** Labels are "categories".
