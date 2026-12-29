@@ -23,22 +23,24 @@ async function viewLink(bucket: string, path: string) {
   return signed.url;
 }
 
+// Signed first, then sent as a plain address and body: Next.js rewraps a ready-made Request, and a file without its length is refused.
+async function send(url: string, method: string, body?: ArrayBuffer | Uint8Array, headers?: Record<string, string>) {
+  const signed = await store().client.sign(url, { method, headers });
+  return fetch(signed.url, { method, headers: signed.headers, body: body as BodyInit | undefined, cache: "no-store" });
+}
+
 export async function putFile(bucket: string, path: string, body: ArrayBuffer | Uint8Array, type: string) {
-  const res = await store().client.fetch(address(bucket, path), {
-    method: "PUT",
-    body: body as BodyInit,
-    headers: { "content-type": type, "cache-control": "private, max-age=31536000, immutable" },
-  });
-  if (!res.ok) throw new Error(`Storage said ${res.status}`);
+  const res = await send(address(bucket, path), "PUT", body, { "content-type": type, "cache-control": "private, max-age=31536000, immutable" });
+  if (!res.ok) throw new Error(`Storage said ${res.status}: ${(await res.text()).slice(0, 200)}`);
 }
 export async function fileInfo(bucket: string, path: string): Promise<{ size: number; type: string } | null> {
-  const res = await store().client.fetch(address(bucket, path), { method: "HEAD" });
+  const res = await send(address(bucket, path), "HEAD");
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Storage said ${res.status}`);
   return { size: Number(res.headers.get("content-length") ?? 0), type: res.headers.get("content-type") ?? "" };
 }
 async function dropFile(bucket: string, path: string) {
-  const res = await store().client.fetch(address(bucket, path), { method: "DELETE" });
+  const res = await send(address(bucket, path), "DELETE");
   if (!res.ok && res.status !== 404) console.error("Storage delete", res.status);
 }
 
