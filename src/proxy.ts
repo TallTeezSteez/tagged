@@ -64,6 +64,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Skip static files and images.
   matcher: [
-    "/((?!_next/static|_next/image|manifest.webmanifest|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2)$).*)",
+    "/((?!api/db/|_next/static|_next/image|manifest.webmanifest|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2)$).*)",
   ],
 };
