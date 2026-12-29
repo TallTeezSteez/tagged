@@ -5,7 +5,6 @@ import { handleAuth } from "./auth";
 import { json, pool, readCache, type Who } from "./db";
 import { handleFiles } from "./files";
 import { handleRest } from "./rest";
-import { handleMove } from "./move";
 import { readToken } from "./token";
 
 export type Extra = (request: Request, who: Who) => Promise<Response>;
@@ -19,7 +18,6 @@ export async function handle(request: Request, base: string, options: Options = 
     if (!url.pathname.startsWith(`${base}/`)) return json({ message: "Not here" }, 404);
     const path = decodeURIComponent(url.pathname.slice(base.length + 1));
 
-    if (path.startsWith("move/")) return await handleMove(path.slice(5));
     if (path === "live/stamp") return json({ stamp: (await readCache<string>("stamp")) ?? "0" });
 
     const bearer = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1] ?? "";
