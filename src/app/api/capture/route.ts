@@ -1,5 +1,5 @@
 import tokens from "../../../../theme/tokens.json";
-import { createClient } from "@supabase/supabase-js";
+import { createOpenClient } from "@/lib/supabase/admin";
 
 // Inbox capture. No login: the person's private capture key
 // (Settings → Capture) is the key, and the database checks it (capture_inbox).
@@ -18,11 +18,7 @@ function pick(get: (k: string) => string | null | undefined): Fields {
 async function save(f: Fields) {
   if (!f.key) return { ok: false, status: 401, message: "Missing capture key." };
   if (!f.title.trim() && !f.url.trim()) return { ok: false, status: 400, message: "Nothing to save." };
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { persistSession: false } },
-  );
+  const supabase = createOpenClient();
   const work = f.to === "work";
   const { error } = work
     ? await supabase.rpc("capture_work_inbox", { capture_key: f.key, p_title: f.title, p_note: f.note, p_url: f.url || null })

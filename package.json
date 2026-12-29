@@ -10,7 +10,8 @@
     "extension:zip": "cd extension && rm -rf send-to-tagged && cp -r brave send-to-tagged && rm -f ../public/send-to-tagged.zip && zip -qrX ../public/send-to-tagged.zip send-to-tagged && rm -rf send-to-tagged",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "tsx --test tests/people.test.ts && NEXT_PUBLIC_PERSON_1_KEY=anna NEXT_PUBLIC_PERSON_2_KEY=ben tsx --test tests/people.test.ts",
-    "test:db": "bash supabase/test/run.sh",
+    "db:new": "tsx database/new.mts",
+    "test:db": "bash database/test/run.sh",
     "test:theme": "node theme/check.mjs"
   },
   "dependencies": {

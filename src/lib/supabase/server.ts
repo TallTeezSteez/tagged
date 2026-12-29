@@ -1,15 +1,21 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { dressed } from "@/backend/client";
+import { BASE, COOKIE, NOBODY } from "./base";
+import { HERE, here } from "./direct";
 
-// Supabase client for server code (pages, server actions).
+// The client for server code (pages, server actions).
 // Reads and refreshes the login session stored in cookies.
 export async function createClient() {
   const cookieStore = await cookies();
 
-  return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+  const direct = here(false);
+  const client = createServerClient(
+    HERE + BASE,
+    NOBODY,
     {
+      cookieOptions: COOKIE,
+      global: { fetch: direct },
       cookies: {
         getAll() {
           return cookieStore.getAll();
@@ -27,4 +33,5 @@ export async function createClient() {
       },
     },
   );
+  return dressed(client, HERE + BASE, direct);
 }

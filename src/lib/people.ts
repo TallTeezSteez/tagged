@@ -4,7 +4,7 @@
 // nothing personal is written in the code. In the code they are always "one" and "two": person
 // one is the owner, the login that also gets the Work board.
 //
-// P1 and P2 are what the database calls them. That's "one" and "two" in supabase/schema.sql; a
+// P1 and P2 are what the database calls them. That's "one" and "two" in database/schema.sql; a
 // database that was set up with other words says so in NEXT_PUBLIC_PERSON_1_KEY and _2_KEY.
 // So always compare with P1 and P2, never with "one" or "two" typed out.
 

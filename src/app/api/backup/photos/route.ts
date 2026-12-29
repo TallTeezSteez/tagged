@@ -1,3 +1,4 @@
+import type { Bucket } from "@/backend/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { financeClient } from "@/lib/finance-server";
 
@@ -13,38 +14,22 @@ import { financeClient } from "@/lib/finance-server";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-type Entry = { name: string; id: string | null; metadata: { size?: number } | null };
-
 export async function GET(request: Request) {
   const who = await financeClient(request);
   if (!who?.server) return new Response("Not allowed.", { status: 401 });
-  const bucket = createAdminClient().storage.from("photos");
+  const bucket = createAdminClient().storage.from("photos") as unknown as Bucket;
 
-  // Walk the bucket: list() shows one folder at a time (folders have no id).
-  const files: { path: string; size: number }[] = [];
-  const folders = [""];
-  while (folders.length) {
-    const prefix = folders.shift()!;
-    for (let offset = 0; ; offset += 1000) {
-      const { data, error } = await bucket.list(prefix, { limit: 1000, offset, sortBy: { column: "name", order: "asc" } });
-      if (error) return new Response(`Couldn't list ${prefix || "the bucket"}: ${error.message}`, { status: 500 });
-      for (const e of (data ?? []) as Entry[]) {
-        const path = prefix ? `${prefix}/${e.name}` : e.name;
-        if (e.id === null) folders.push(path);
-        else if (e.name !== ".emptyFolderPlaceholder") files.push({ path, size: e.metadata?.size ?? 0 });
-      }
-      if ((data ?? []).length < 1000) break;
-    }
-  }
+  const { data: files, error: failed } = await bucket.listAll();
+  if (failed || !files) return new Response(`Couldn't list the bucket: ${failed?.message}`, { status: 500 });
 
   const lines: string[] = [];
   for (let i = 0; i < files.length; i += 200) {
     const batch = files.slice(i, i + 200);
-    const { data, error } = await bucket.createSignedUrls(batch.map((f) => f.path), 3600);
+    const { data, error } = await bucket.createSignedUrls(batch.map((f) => f.name));
     if (error) return new Response(`Couldn't sign links: ${error.message}`, { status: 500 });
     for (const [n, f] of batch.entries()) {
       const link = data?.[n]?.signedUrl;
-      if (link) lines.push(`${f.path}\t${f.size}\t${link}`);
+      if (link) lines.push(`${f.name}\t${f.size}\t${link}`);
     }
   }
   return new Response(lines.join("\n") + (lines.length ? "\n" : ""), { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" } });

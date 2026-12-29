@@ -1,7 +1,7 @@
 # Tagged photos: the home server's nightly copy
 
 The nightly database backup (3:45 AM) saves the data but not the photos and files, which live in
-Supabase's private `photos` bucket: card, step and recipe photos, file attachments, Home Info
+the private `photos` bucket at Neon: card, step and recipe photos, file attachments, Home Info
 data plates, background photos and receipts. This job copies every one of them to the home server
 each night, so a copy lives at home too.
 

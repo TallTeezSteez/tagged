@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { BASE, COOKIE, NOBODY } from "@/lib/supabase/base";
+import { HERE, here } from "@/lib/supabase/direct";
 
 // Runs before every page: keeps the login session fresh and
 // sends anyone who isn't logged in to /login.
@@ -8,9 +10,8 @@ export async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith("/feed/")) return NextResponse.next();
   // Inbox capture (iPhone Shortcut, Brave bookmark) uses each person's private capture key.
   if (request.nextUrl.pathname === "/api/capture") return NextResponse.next();
-  // Reminders sync (iPhone Shortcut) uses the same private key; the daily alert is called by
-  // Supabase's hourly job with a shared secret (both checked in the route).
-  if (["/api/reminders", "/api/notify"].includes(request.nextUrl.pathname)) return NextResponse.next();
+  // Reminders sync (iPhone Shortcut) uses the same private key (checked in the route). /api/tick is the timer's knock.
+  if (["/api/reminders", "/api/tick"].includes(request.nextUrl.pathname)) return NextResponse.next();
   // The home server's nightly receipt copy and Excel export use Finance's home server key
   // (checked in the route). The Export button itself still goes through the login.
   if (request.nextUrl.pathname === "/api/finance/receipts") return NextResponse.next();
@@ -28,9 +29,11 @@ export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    HERE + BASE,
+    NOBODY,
     {
+      cookieOptions: COOKIE,
+      global: { fetch: here(false) },
       cookies: {
         getAll() {
           return request.cookies.getAll();
@@ -62,7 +65,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static files and images.
+  // Skip static files and images, and the backend (src/backend), which checks the login itself on every request.
   matcher: [
     "/((?!api/db/|_next/static|_next/image|manifest.webmanifest|sw\\.js$|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2)$).*)",
   ],

@@ -20,16 +20,18 @@ Tagged is one private copy per home. There are no public accounts: you run your 
 
 ## Run your own
 
-You need free accounts at [Supabase](https://supabase.com) (the database) and [Vercel](https://vercel.com) (the website).
+You need free accounts at [Neon](https://neon.com) (the database and the photos) and [Vercel](https://vercel.com) (the website), and [Node](https://nodejs.org) on your computer for step 3.
 
-1. **Database.** Make a Supabase project. Under **Authentication > Users**, add two users. Under **Authentication > Sign In / Providers**, turn off **Allow new users to sign up**.
-2. Open [supabase/schema.sql](supabase/schema.sql), change the four lines marked `EDIT`, paste the whole file into **SQL Editor** and press **Run**.
-3. **Website.** Import this repo in Vercel and add the settings listed in [.env.example](.env.example).
-4. Open your address, sign in, and add it to your phone's home screen.
+1. **Database.** Make a Neon project. Under **Object storage**, make a private bucket named `photos`.
+2. **Website.** Import this repo in Vercel. In Neon, open **Settings > Vercel**, connect that Vercel project, and tick the `AWS_` settings too.
+3. **Tables and logins.** With `DATABASE_URL` and `NEXT_PUBLIC_APP_URL` set, run `npm install`, then `npm run db:new -- one@example.com two@example.com`. It prints two ids and two first passwords.
+4. Add the settings listed in [.env.example](.env.example) in Vercel, with those ids, and redeploy.
+5. Open your address, sign in, change the password in Settings, and add it to your phone's home screen.
+6. **Reminders:** [set up the 5-minute knock](docs/timed-jobs.md).
 
 Optional: [receipts and an Excel copy on a home server](docs/finance-home-server.md), [a nightly photo backup](docs/photo-backup.md), [sending email to your Inbox](docs/email-capture-worker.js), and the browser button in [extension/brave](extension/brave).
 
-**Turning off sign-ups in step 1 matters.** The shared parts are open to any login your project has.
+Nobody can sign up: only the two logins you made get in.
 
 ## Work on the code
 
